@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Simuu</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    background:#ffd6e0;
+    overflow:hidden;
+}
+
+/* start screen */
+#startScreen{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:#ffd6e0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:10;
+}
+
+#startBtn{
+    padding:15px 25px;
+    font-size:18px;
+    border:none;
+    border-radius:30px;
+    background:#ff3366;
+    color:white;
+    cursor:pointer;
+}
+
+/* hearts */
+.heart{
+    position:fixed;
+    bottom:-50px;
+    font-size:20px;
+    animation: float 8s linear infinite;
+}
+@keyframes float{
+    0%{transform:translateY(0);}
+    100%{transform:translateY(-100vh);}
+}
+
+/* card */
+.card{
+    display:none;
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:white;
+    width:85%;
+    max-width:500px;
+    padding:30px;
+    border-radius:20px;
+    text-align:center;
+}
+
+#typingText{
+    white-space:pre-line;
+    color:#444;
+    line-height:1.7;
+}
+
+h1{ color:#ff3366; }
+
+.footer{
+    margin-top:20px;
+    color:#ff3366;
+    font-weight:bold;
+}
+
+/* buttons */
+#buttons{
+    margin-top:20px;
+    display:none;
+    position:relative;
+}
+
+.btn{
+    padding:10px 20px;
+    margin:10px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    position:relative;
+}
+
+.accept{ background:#ff3366; color:white; }
+.ignore{ background:#ccc; position:absolute; }
+
+/* popup */
+#popup{
+    display:none;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 5px 20px rgba(0,0,0,0.3);
+}
+
+/* explosion hearts */
+.explode{
+    position:fixed;
+    font-size:20px;
+    animation: explode 1s ease-out forwards;
+}
+@keyframes explode{
+    to{
+        transform:translate(var(--x), var(--y));
+        opacity:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="startScreen">
+    <h2>💖 Someone has a message for you</h2>
+    <button id="startBtn">Tap to open 💖</button>
+</div>
+
+<audio id="bgMusic" loop>
+<source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3">
+</audio>
+
+<div class="card" id="card">
+<h1 id="title"></h1>
+<p id="typingText"></p>
+
+<div id="buttons">
+    <button class="btn accept" onclick="acceptLove()">Accept 💖</button>
+    <button class="btn ignore" id="ignoreBtn">Ignore 😒</button>
+</div>
+
+<div class="footer">Trying hard to bring my Simuu back… 💫</div>
+</div>
+
+<div id="popup"></div>
+
+<script>
+let titleText = "💌 For Simuu… ❤️";
+let message = `Simuu,
+
+“Gussa tera haq hai mujh par,
+Par door rehna saza lagti hai…
+Tu paas ho to sab theek lagta hai,
+Tu naraz ho to har cheez adhuri lagti hai…”
+
+Sach kahu…
+Tu sirf ek insaan nahi hai meri life me,
+Tu meri aadat hai, meri sukoon hai…
+Aur thoda sa meri problem bhi… kyunki tere bina mann nahi lagta 🙂
+
+“Tu hase to lagta hai sab mil gaya,
+Tu khafa ho to lagta hai kuch kho gaya…”
+
+Main perfect nahi hoon, galtiyan ho jaati hain…
+Par ek baat pakki hai,
+Main tujhe kabhi intentionally hurt nahi kar sakta.
+
+Sorry bolke khatam nahi karna chahta…
+Bas itna chahata hoon ki tu wapas waise hi baat kare jaise pehle karti thi.
+
+👉 Bas ek chhoti si request:
+Agar thoda sa bhi mann maane… to wapas aa jao baat karne 🙂`;
+
+function typeText(element, text, speed){
+    let i = 0;
+    function typing(){
+        if(i < text.length){
+            element.innerHTML += text.charAt(i);
+            i++;
+            setTimeout(typing, speed);
+        } else {
+            document.getElementById("buttons").style.display="block";
+            moveIgnore(); // start moving ignore
+        }
+    }
+    typing();
+}
+
+document.getElementById("startBtn").onclick = function(){
+    document.getElementById("startScreen").style.display="none";
+    document.getElementById("card").style.display="block";
+
+    let music = document.getElementById("bgMusic");
+    music.volume = 0.5;
+    music.play();
+
+    for(let i=0;i<30;i++){
+        let h=document.createElement("div");
+        h.className="heart";
+        h.innerHTML="❤️";
+        h.style.left=Math.random()*100+"%";
+        h.style.animationDuration=(5+Math.random()*5)+"s";
+        document.body.appendChild(h);
+    }
+
+    let titleEl = document.getElementById("title");
+    let msgEl = document.getElementById("typingText");
+
+    let i=0;
+    function typeTitle(){
+        if(i < titleText.length){
+            titleEl.innerHTML += titleText.charAt(i);
+            i++;
+            setTimeout(typeTitle, 70);
+        } else {
+            setTimeout(()=> typeText(msgEl, message, 25), 500);
+        }
+    }
+    typeTitle();
+}
+
+// ignore button runs away
+function moveIgnore(){
+    let btn = document.getElementById("ignoreBtn");
+    btn.onmouseover = btn.ontouchstart = function(){
+        let x = Math.random()*200 - 100;
+        let y = Math.random()*200 - 100;
+        btn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+}
+
+// accept explosion
+function acceptLove(){
+    for(let i=0;i<40;i++){
+        let h=document.createElement("div");
+        h.className="explode";
+        h.innerHTML="❤️";
+        h.style.left="50%";
+        h.style.top="50%";
+        h.style.setProperty('--x', (Math.random()*400-200)+"px");
+        h.style.setProperty('--y', (Math.random()*400-200)+"px");
+        document.body.appendChild(h);
+    }
+
+    let p = document.getElementById("popup");
+    p.innerHTML = "💖 Thank you Simuu… you made my day 😊";
+    p.style.display="block";
+}
+</script>
+
+</body>
+</html>
